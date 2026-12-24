@@ -13,10 +13,10 @@
    PICTURE: the 3D atoll fills the screen; palms, stilt huts, seaplane, reef fish.
    COLOUR and TYPE: warm paper ground, lagoon turquoise accent; Instrument Serif italic title, Instrument Sans UI.
    LAYOUT: title top left, settings card top right, scene full bleed; stacks below 760px. */
-:root{color-scheme:light dark;--bg:light-dark(#eeebe5,#14171d);--ink:light-dark(#1d1b18,#ece8e1);--mute:light-dark(#6b655c,#a39d93);--card:light-dark(rgba(255,255,255,.8),rgba(28,32,40,.82));--line:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12));--acc:#0e9f94;--btn:light-dark(#1d1b18,#ece8e1);--btnInk:light-dark(#fff,#14171d)}
+:root{color-scheme:light dark;--bg:light-dark(#eeebe5,#14171d);--ink:light-dark(#1d1b18,#ece8e1);--mute:light-dark(#6b655c,#a39d93);--card:light-dark(rgba(255,255,255,.8),rgba(28,32,40,.82));--line:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12));--acc:#0b7f77;--track:light-dark(rgba(0,0,0,.18),rgba(255,255,255,.24));--btn:light-dark(#1d1b18,#ece8e1);--btnInk:light-dark(#fff,#14171d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-time=dusk]{--bg:light-dark(#f1e1d5,#1c1517)}
-:root[data-time=night]{color-scheme:dark;--bg:#0e1320;--ink:#e9ecf3;--mute:#9aa3b5;--card:rgba(24,30,46,.82);--line:rgba(255,255,255,.12);--btn:#e9ecf3;--btnInk:#0e1320}
+:root[data-time=night]{color-scheme:dark;--bg:#0e1320;--ink:#e9ecf3;--mute:#9aa3b5;--card:rgba(24,30,46,.82);--line:rgba(255,255,255,.12);--btn:#e9ecf3;--btnInk:#0e1320;--track:rgba(255,255,255,.24)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;transition:background .6s,color .6s}
@@ -39,12 +39,16 @@ h1{font:italic 400 clamp(46px,6vw,72px)/.95 "Instrument Serif",Georgia,serif;mar
 .sw button[aria-pressed=true] i{box-shadow:inset 0 -4px 8px rgba(0,0,0,.18),0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 label.rg{display:grid;grid-template-columns:1fr auto;font-size:13px;gap:2px 8px;margin-top:6px}
 label.rg output{color:var(--mute);font-variant-numeric:tabular-nums}
-input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px;margin:0}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;margin:0;appearance:none;-webkit-appearance:none;background:linear-gradient(var(--track),var(--track)) center/100% 4px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--acc);border:0}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--acc);border:0}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .acts button{font:500 13px/1.1 inherit;font-family:inherit;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;padding:6px}
 .acts button.pri{background:var(--btn);color:var(--btnInk);border-color:transparent}
 .acts button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:transparent}
-button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+canvas:focus-visible{outline-offset:-4px}
 .hint{position:absolute;left:clamp(20px,4vw,48px);bottom:clamp(16px,3vw,32px);margin:0;max-width:340px;font-size:13px;color:var(--mute);pointer-events:none}
 .hint b{font:italic 400 19px/1.2 "Instrument Serif",Georgia,serif;color:var(--ink);display:block;margin-bottom:4px}
 #load{position:absolute;inset:0;display:grid;place-items:center;font:italic 22px "Instrument Serif",Georgia,serif;color:var(--mute);pointer-events:none;transition:opacity .6s}
@@ -72,7 +76,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   <aside class="panel" aria-label="Lagoon settings">
     <section>
       <h2>Time of day</h2>
-      <div class="seg" id="time">
+      <div class="seg" id="time" role="group" aria-label="Time of day">
         <button data-k="day" aria-pressed="true">Day</button>
         <button data-k="dusk" aria-pressed="false">Dusk</button>
         <button data-k="night" aria-pressed="false">Night</button>
@@ -80,7 +84,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     </section>
     <section>
       <h2>Water</h2>
-      <div class="sw" id="water">
+      <div class="sw" id="water" role="group" aria-label="Water colour">
         <button data-k="lagoon" aria-pressed="true"><i style="background:#1fdcd2"></i>Lagoon</button>
         <button data-k="deep" aria-pressed="false"><i style="background:#1560d4"></i>Deep</button>
         <button data-k="jelly" aria-pressed="false"><i style="background:#5ccc22"></i>Jelly</button>
@@ -102,21 +106,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
       </div>
     </section>
   </aside>
-  <p class="hint"><b>Stir the lagoon. Feed the fish. Wave the seaplane off.</b>Drag the water to stir it, tap it to drop food, tap the seaplane to fly. Drag the sky to turn the island.</p>
-  <div id="load">Building the atoll…</div>
+  <p class="hint"><b>Stir the lagoon. Feed the fish. Wave the seaplane off.</b>Drag the water to stir it, tap it to drop food, tap the seaplane to fly. Drag the sky to turn the island. After dark, stirred water glows.</p>
+  <div id="load" role="status">Building the atoll…</div>
 </main>
 
+<script>
+// A failed CDN import fires "error" on the module script itself, before any of its code can run.
+addEventListener('error', e => { if (e.target.type === 'module') document.getElementById('load').textContent = 'Could not load Three.js. Check the connection and reload.'; }, true);
+</script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 {
 const $ = id => document.getElementById(id);
 const view = $('view'), load = $('load');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Same seed, same island. Try ?seed=7 for another layout.
+const rnd = (a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(Number(new URLSearchParams(location.search).get('seed')) || 1);
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
 catch (e) { load.textContent = 'This browser cannot draw 3D (WebGL is off).'; throw e; }
@@ -124,7 +134,12 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-view.appendChild(renderer.domElement);
+const canvas = renderer.domElement;
+canvas.tabIndex = 0; canvas.setAttribute('role', 'application');
+canvas.setAttribute('aria-label', '3D lagoon. Arrow keys turn the island, plus and minus zoom.');
+canvas.addEventListener('webglcontextlost', () => { load.textContent = 'The graphics driver paused. Waiting for it to come back.'; load.classList.remove('gone'); });
+canvas.addEventListener('webglcontextrestored', () => load.classList.add('gone'));
+view.appendChild(canvas);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
@@ -134,7 +149,7 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(TARGET);
 controls.enableDamping = true; controls.enablePan = false;
 controls.minDistance = 11; controls.maxDistance = 38; controls.maxPolarAngle = 1.38;
-controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.6;
+let spin = !reduce; controls.autoRotateSpeed = 0.6;
 
 // Lights
 const hemi = new THREE.HemisphereLight(0xffffff, 0xd9c9a8, 1.1);
@@ -148,6 +163,25 @@ scene.add(hemi, sun);
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 
+// Merge a group's static meshes into one mesh per material (far fewer draw calls)
+function bake(group) {
+  group.updateMatrixWorld(true);
+  const inv = group.matrixWorld.clone().invert(), by = new Map();
+  group.traverse(o => {
+    if (!o.isMesh) return;
+    let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); g.deleteAttribute('uv');
+    if (!by.has(o.material)) by.set(o.material, []);
+    by.get(o.material).push(g);
+  });
+  group.clear();
+  for (const [m, gs] of by) { group.add(mesh(mergeGeometries(gs), m)); gs.forEach(g => g.dispose()); }
+}
+// Point an object's +z along a direction in its parent's space. (Object3D.lookAt wants world space,
+// which is wrong here because the whole diorama bobs.)
+const _m = new THREE.Matrix4(), _o = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
+const face = (o, dir) => o.quaternion.setFromRotationMatrix(_m.lookAt(dir, _o, _up));
+
 // Diorama group (floats gently)
 const dio = new THREE.Group(); scene.add(dio);
 const FLOOR = -1.2, S = 10, H2 = S / 2;
@@ -160,7 +194,7 @@ const FLOOR = -1.2, S = 10, H2 = S / 2;
 function causticTex() {
   const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
   const g = cv.getContext('2d'), img = g.createImageData(N, N);
-  const P = Array.from({ length: 20 }, () => [Math.random() * N, Math.random() * N]);
+  const P = Array.from({ length: 20 }, () => [rnd() * N, rnd() * N]);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     let f1 = 1e9, f2 = 1e9;
     for (const p of P) {
@@ -214,15 +248,16 @@ function palm(x, z, h, lean) {
   g.add(mesh(new THREE.TubeGeometry(curve, 20, 0.065, 7), trunkMat));
   const crown = new THREE.Group(); crown.position.set(lean, h, 0); g.add(crown);
   for (let i = 0; i < 8; i++) {
-    const pv = new THREE.Group(); pv.rotation.y = i / 8 * Math.PI * 2 + Math.random() * 0.3;
-    const l = mesh(frond, i % 2 ? leafA : leafB); l.rotation.z = 0.25 + Math.random() * 0.25; l.scale.setScalar(0.85 + Math.random() * 0.3);
+    const pv = new THREE.Group(); pv.rotation.y = i / 8 * Math.PI * 2 + rnd() * 0.3;
+    const l = mesh(frond, i % 2 ? leafA : leafB); l.rotation.z = 0.25 + rnd() * 0.25; l.scale.setScalar(0.85 + rnd() * 0.3);
     pv.add(l); crown.add(pv);
   }
   for (let i = 0; i < 3; i++) crown.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), nutMat, Math.cos(i * 2.1) * 0.08, -0.08, Math.sin(i * 2.1) * 0.08));
+  bake(crown);
   const dx = x - IC.x, dz = z - IC.y;
-  g.rotation.y = Math.hypot(dx, dz) > 0.2 ? Math.atan2(-dz, dx) : Math.random() * 6;
+  g.rotation.y = Math.hypot(dx, dz) > 0.2 ? Math.atan2(-dz, dx) : rnd() * 6;
   g.position.set(x, islandY(x, z) - 0.05, z);
-  islandGrp.add(g); palms.push({ crown, ph: Math.random() * 6 });
+  islandGrp.add(g); palms.push({ crown, ph: rnd() * 6 });
 }
 [[-2.3, -2.3, 2.5, 0.2], [-1.6, -2.8, 2.0, 0.5], [-2.9, -1.7, 2.2, 0.55], [-1.7, -1.6, 1.9, 0.6], [-3.0, -2.9, 2.1, 0.45], [-2.2, -3.2, 1.8, 0.5], [-3.3, -2.2, 1.7, 0.5], [-1.4, -2.2, 1.6, 0.6]]
   .forEach(p => palm(...p));
@@ -248,24 +283,72 @@ function hut(x, z, ry) {
   builds.add(g);
 }
 [0.2, 1.4, 2.6].forEach(x => { hut(x, -2.3, 0); hut(x, -0.1, Math.PI); });
+bake(builds);
+const lamps = [0.8, 2.6].map(x => { const l = new THREE.PointLight('#ffb060', 0, 4.5, 1.6); l.position.set(x, 1.0, -1.2); dio.add(l); return l; });
 
-// Water: surface + walls follow one height function
-const water = { A: 0.05, t: 0, color: new THREE.Color('#12c4bd') };
-const ripples = [];
-function H(x, z, t) {
-  let h = water.A * (0.5 * Math.sin(x * 1.3 + t * 1.1) + 0.35 * Math.sin(z * 1.7 - t * 1.4) + 0.25 * Math.sin((x + z) * 2.3 + t * 1.9));
-  for (const r of ripples) {
-    const age = t - r.t0, d = Math.hypot(x - r.x, z - r.z), front = age * 2.4;
-    if (d > front + 0.4) continue;
-    const env = 1 - Math.min(1, Math.max(0, (d - front) / 0.4));
-    h += r.a * Math.exp(-age * 0.9) / (1 + d * 1.4) * Math.sin(d * 7 - age * 12) * env;
+// Water height = gentle swell (sines) + a real wave simulation for everything that touches the water.
+// The simulation is the 2D wave equation on the surface grid, so ripples cross, bounce off the
+// glass walls and wrap around the island. It runs at a fixed 60 Hz whatever the display does.
+const SEG = 128, NV = SEG + 1, CELL = S / SEG, STEP = 1 / 60;
+const water = { A: 0.05, t: 0, acc: 0 };
+const hgt = new Float32Array(NV * NV), vel = new Float32Array(NV * NV), foam = new Float32Array(NV * NV);
+const SHORE = IR * Math.sqrt(1 - (IY / ISY) ** 2);
+const nb = new Uint16Array(NV * NV * 4), wet = [], isWet = new Uint8Array(NV * NV);
+{
+  const solid = (i, j) => Math.hypot(i * CELL - H2 - IC.x, j * CELL - H2 - IC.y) < SHORE - 0.1;
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NV; i++) {
+    const k = j * NV + i; if (solid(i, j)) continue;
+    wet.push(k); isWet[k] = 1;
+    // A wall or the beach returns our own height: zero slope there, so waves reflect.
+    [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b], n) => {
+      const x = i + a, y = j + b; nb[k * 4 + n] = x < 0 || y < 0 || x > SEG || y > SEG || solid(x, y) ? k : y * NV + x;
+    });
   }
-  return h;
 }
-const SEG = 110;
+function stepWater() {
+  const c = (2.4 / CELL) ** 2 * STEP, damp = Math.exp(-0.9 * STEP), settle = Math.exp(-0.15 * STEP);
+  for (const k of wet) {
+    const q = k * 4, h = hgt[k];
+    vel[k] = (vel[k] + (hgt[nb[q]] + hgt[nb[q + 1]] + hgt[nb[q + 2]] + hgt[nb[q + 3]] - 4 * h) * c) * damp;
+  }
+  for (const k of wet) {
+    hgt[k] = Math.max(-0.3, Math.min(0.3, (hgt[k] + vel[k] * STEP) * settle));
+    foam[k] = Math.max(foam[k] * 0.975, Math.min(1, Math.abs(vel[k]) * 1.1));
+  }
+}
+// Push the water down at a point. The raised rim cancels the dip, so the water level stays put.
+function splash(x, z, a = 0.08, rad = 0.24) {
+  const ci = (x + H2) / CELL, cj = (z + H2) / CELL, n = Math.ceil(rad * 3 / CELL);
+  for (let j = Math.max(0, Math.ceil(cj - n)); j <= Math.min(SEG, cj + n); j++) for (let i = Math.max(0, Math.ceil(ci - n)); i <= Math.min(SEG, ci + n); i++) {
+    const k = j * NV + i, q = ((i - ci) ** 2 + (j - cj) ** 2) * (CELL / rad) ** 2; if (isWet[k]) hgt[k] -= a * (1 - q) * Math.exp(-q);
+  }
+}
+const swell = (x, z, t) => water.A * (0.5 * Math.sin(x * 1.3 + t * 1.1) + 0.35 * Math.sin(z * 1.7 - t * 1.4) + 0.25 * Math.sin((x + z) * 2.3 + t * 1.9));
+function H(x, z, t) {
+  const i = Math.round(THREE.MathUtils.clamp((x + H2) / CELL, 0, SEG)), j = Math.round(THREE.MathUtils.clamp((z + H2) / CELL, 0, SEG));
+  return swell(x, z, t) + hgt[j * NV + i];
+}
 const surfGeo = new THREE.PlaneGeometry(S, S, SEG, SEG).rotateX(-Math.PI / 2);
+surfGeo.setAttribute('foam', new THREE.BufferAttribute(foam, 1));
+for (const n of ['position', 'normal', 'foam']) surfGeo.attributes[n].setUsage(THREE.DynamicDrawUsage);
 // Glass water: real refraction of the reef below, sky reflections, fine ripple normals
-const envTex = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+// The water reflects a painted sky, one per time of day
+const SKIES = (() => {
+  const pm = new THREE.PMREMGenerator(renderer), out = {};
+  const paint = (stops, disc, u, v, r) => {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+    const g = cv.getContext('2d'), l = g.createLinearGradient(0, 0, 0, 256);
+    stops.forEach(([p, c]) => l.addColorStop(p, c)); g.fillStyle = l; g.fillRect(0, 0, 512, 256);
+    const d = g.createRadialGradient(u, v, 0, u, v, r); d.addColorStop(0, disc); d.addColorStop(0.25, disc); d.addColorStop(1, 'transparent');
+    g.fillStyle = d; g.fillRect(0, 0, 512, 256);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping;
+    const e = pm.fromEquirectangular(t).texture; t.dispose(); return e;
+  };
+  out.day = paint([[0, '#3f8fd8'], [0.38, '#a5d4ee'], [0.5, '#f4fafc'], [0.52, '#cfe6e4'], [1, '#7fb8b4']], '#ffffff', 330, 60, 46);
+  out.dusk = paint([[0, '#35386e'], [0.28, '#a5617f'], [0.43, '#f39a63'], [0.5, '#ffd79a'], [0.52, '#7a4a58'], [1, '#33283c']], '#fff0c4', 280, 112, 60);
+  out.night = paint([[0, '#060b1e'], [0.4, '#16264f'], [0.5, '#33487c'], [0.52, '#0d1630'], [1, '#050811']], '#e6eeff', 200, 62, 26);
+  pm.dispose(); return out;
+})();
 function rippleNormals() {
   const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
   const g = cv.getContext('2d'), img = g.createImageData(N, N), T = Math.PI * 2 / N;
@@ -280,8 +363,23 @@ function rippleNormals() {
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t;
 }
 const ripTex = rippleNormals();
-const glass = o => new THREE.MeshPhysicalMaterial({ transmission: 1, ior: 1.33, roughness: 0.02, metalness: 0, specularIntensity: 1, envMap: envTex, envMapIntensity: 1.1, attenuationColor: water.color, attenuationDistance: 2, ...o });
+const glass = o => new THREE.MeshPhysicalMaterial({ transmission: 1, ior: 1.33, roughness: 0.02, metalness: 0, specularIntensity: 1, envMap: SKIES.day, envMapIntensity: 1.1, attenuationDistance: 2, ...o });
 const surfMat = glass({ thickness: 1.2, normalMap: ripTex, normalScale: new THREE.Vector2(0.22, 0.22), clearcoat: 1, clearcoatRoughness: 0.03 });
+// Shoreline surf, white water on splashes, and a night glow where the water has been stirred
+const U = { uT: { value: 0 }, uFoam: { value: new THREE.Color() }, uGlow: { value: 0 } };
+surfMat.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, U);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float foam; varying float vF; varying vec2 vP;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = foam; vP = position.xz;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vF; varying vec2 vP; uniform float uT, uGlow; uniform vec3 uFoam;')
+    .replace('#include <emissivemap_fragment>', `
+    vec2 sd = vP - vec2(${IC.x.toFixed(2)}, ${IC.y.toFixed(2)}); float sa = atan(sd.y, sd.x);
+    float reach = 0.13 + 0.05 * sin(uT * 1.1 + sa * 3.0) + 0.03 * sin(uT * 0.7 - sa * 8.0);
+    float lace = 0.6 + 0.4 * sin(vP.x * 23.0 + sin(vP.y * 17.0 + uT) * 1.6) * sin(vP.y * 21.0 - uT * 0.6);
+    float surf = smoothstep(reach, reach * 0.35, length(sd) - ${SHORE.toFixed(3)}) * lace;
+    totalEmissiveRadiance += uFoam * (surf * 0.75 + smoothstep(0.45, 1.0, vF) * 0.16);
+    totalEmissiveRadiance += vec3(0.04, 0.75, 1.0) * uGlow * vF * vF;`);
+};
 const surf = new THREE.Mesh(surfGeo, surfMat); surf.frustumCulled = false; dio.add(surf);
 const wallPos = [], wallIdx = [], tops = [];
 [[-H2, H2, H2, H2], [H2, H2, H2, -H2], [H2, -H2, -H2, -H2], [-H2, -H2, -H2, H2]].forEach(([x0, z0, x1, z1]) => {
@@ -298,71 +396,109 @@ const wallMat = glass({ thickness: 2.2 });
 const walls = new THREE.Mesh(wallGeo, wallMat); walls.frustumCulled = false; dio.add(walls);
 const pickPlane = new THREE.Mesh(new THREE.PlaneGeometry(S, S).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ visible: false }));
 dio.add(pickPlane);
-function updateWater(t) {
-  const p = surfGeo.attributes.position.array;
-  for (let i = 0; i < p.length; i += 3) p[i + 1] = H(p[i], p[i + 2], t);
-  surfGeo.attributes.position.needsUpdate = true; surfGeo.computeVertexNormals();
+const sX = new Float32Array(NV), sZ = new Float32Array(NV), sD = new Float32Array(NV * 2);
+function updateWater(dt, t) {
+  for (water.acc += dt; water.acc >= STEP; water.acc -= STEP) stepWater();
+  // Swell terms depend only on x, z or x + z, so three short tables cover the whole grid
+  for (let i = 0; i < NV; i++) { const v = i * CELL - H2; sX[i] = water.A * 0.5 * Math.sin(v * 1.3 + t * 1.1); sZ[i] = water.A * 0.35 * Math.sin(v * 1.7 - t * 1.4); }
+  for (let i = 0; i < NV * 2; i++) sD[i] = water.A * 0.25 * Math.sin((i * CELL - S) * 2.3 + t * 1.9);
+  const p = surfGeo.attributes.position.array, n = surfGeo.attributes.normal.array;
+  for (let j = 0, k = 0; j < NV; j++) for (let i = 0; i < NV; i++, k++) p[k * 3 + 1] = hgt[k] + sX[i] + sZ[j] + sD[i + j];
+  for (let j = 0, k = 0; j < NV; j++) for (let i = 0; i < NV; i++, k++) {
+    const l = i ? k - 1 : k, r = i < SEG ? k + 1 : k, u = j ? k - NV : k, d = j < SEG ? k + NV : k;
+    const nx = (p[l * 3 + 1] - p[r * 3 + 1]) / ((r - l) * CELL), nz = (p[u * 3 + 1] - p[d * 3 + 1]) / ((d - u) / NV * CELL), q = 1 / Math.sqrt(nx * nx + nz * nz + 1);
+    n[k * 3] = nx * q; n[k * 3 + 1] = q; n[k * 3 + 2] = nz * q;
+  }
+  for (const a of ['position', 'normal', 'foam']) surfGeo.attributes[a].needsUpdate = true;
   const w = wallGeo.attributes.position.array;
-  for (const [i, x, z] of tops) w[i * 3 + 1] = H(x, z, t);
+  for (const [i, x, z] of tops) w[i * 3 + 1] = p[(Math.round((z + H2) / CELL) * NV + Math.round((x + H2) / CELL)) * 3 + 1];
   wallGeo.attributes.position.needsUpdate = true;
 }
-function addRipple(x, z, a = 0.08) { ripples.push({ x, z, a, t0: water.t }); if (ripples.length > 24) ripples.shift(); }
 
 // Reef: coral and rocks
-const coralCols = ['#ff7a8a', '#b07ae0', '#ff9f4a', '#ffd35a', '#ff5f9e'].map(c => M(c, { roughness: 0.7 }));
+const reef = new THREE.Group(); dio.add(reef);
+const coralCols = ['#ff7a8a', '#b07ae0', '#ff9f4a', '#ffd35a', '#ff5f9e'].map(c => M(c, { roughness: 0.7, emissive: c, emissiveIntensity: 0.25 }));
 const rockMat = M('#9a9488', { flatShading: true });
-const freeSpot = () => { for (;;) { const x = (Math.random() * 2 - 1) * 4.4, z = (Math.random() * 2 - 1) * 4.4; if (Math.hypot(x - IC.x, z - IC.y) > 2.7 && Math.abs(z + 1.2) > 0.5) return [x, z]; } };
+const freeSpot = () => { for (;;) { const x = (rnd() * 2 - 1) * 4.4, z = (rnd() * 2 - 1) * 4.4; if (Math.hypot(x - IC.x, z - IC.y) > 2.7 && Math.abs(z + 1.2) > 0.5) return [x, z]; } };
 for (let i = 0; i < 16; i++) {
   const [x, z] = freeSpot(), m = coralCols[i % coralCols.length];
   for (let j = 0; j < 4; j++) {
-    const big = Math.random() > 0.5;
-    const o = mesh(big ? new THREE.SphereGeometry(0.1 + Math.random() * 0.08, 8, 6) : new THREE.ConeGeometry(0.06, 0.3 + Math.random() * 0.2, 6), m,
-      x + (Math.random() - 0.5) * 0.35, FLOOR + (big ? 0.07 : 0.15), z + (Math.random() - 0.5) * 0.35);
-    dio.add(o);
+    const big = rnd() > 0.5;
+    const o = mesh(big ? new THREE.SphereGeometry(0.1 + rnd() * 0.08, 8, 6) : new THREE.ConeGeometry(0.06, 0.3 + rnd() * 0.2, 6), m,
+      x + (rnd() - 0.5) * 0.35, FLOOR + (big ? 0.07 : 0.15), z + (rnd() - 0.5) * 0.35);
+    reef.add(o);
   }
-  if (i % 3 === 0) { const r = mesh(new THREE.DodecahedronGeometry(0.16, 0), rockMat, x + 0.3, FLOOR + 0.06, z - 0.2); r.scale.y = 0.6; dio.add(r); }
+  if (i % 3 === 0) { const r = mesh(new THREE.DodecahedronGeometry(0.16, 0), rockMat, x + 0.3, FLOOR + 0.06, z - 0.2); r.scale.y = 0.6; reef.add(r); }
 }
+bake(reef);
 
-// Fish
-const fishCols = ['#ff8a3d', '#ffd23f', '#3fa7ff', '#ff5f7e', '#ffffff'];
-const fish = [];
-const goal = () => { const [x, z] = freeSpot(); return new THREE.Vector3(x, -0.35 - Math.random() * 0.65, z); };
-for (let i = 0; i < 22; i++) {
-  const g = new THREE.Group(), m = M(fishCols[i % fishCols.length], { roughness: 0.5 });
-  const body = mesh(new THREE.SphereGeometry(0.09, 12, 8), m); body.scale.set(0.55, 0.75, 1.45); g.add(body);
-  const tail = new THREE.Group(); tail.position.z = -0.12; g.add(tail);
-  const tc = mesh(new THREE.ConeGeometry(0.06, 0.12, 4), m); tc.rotation.x = Math.PI / 2; tc.position.z = -0.04; tc.scale.x = 0.3; tail.add(tc);
-  const p = goal(); g.position.copy(p); dio.add(g);
-  fish.push({ g, tail, vel: new THREE.Vector3(), goal: goal(), ph: Math.random() * 6, sp: 0.45 + Math.random() * 0.35 });
-}
+// Fish: six small schools. Each school shares a destination; all of them chase food and bolt from a stirring hand.
+const fishCols = ['#ff8a3d', '#ffd23f', '#3fa7ff', '#ff5f7e', '#ffffff', '#ff8a3d'], PER = 5;
+const goal = v => { const [x, z] = freeSpot(); return v.set(x, -0.3 - rnd() * 0.65, z); };
+const schools = fishCols.map(() => ({ goal: goal(new THREE.Vector3()), left: 12 }));
+const fishMat = M('#ffffff', { roughness: 0.5, emissive: '#ffffff', emissiveIntensity: 0.06 });
+const N_FISH = PER * fishCols.length;
+const inst = g => { const o = new THREE.InstancedMesh(g, fishMat, N_FISH); o.castShadow = true; o.frustumCulled = false; dio.add(o); return o; };
+const bodies = inst(mergeGeometries([new THREE.SphereGeometry(0.09, 12, 8).scale(0.55, 0.75, 1.45), new THREE.ConeGeometry(0.05, 0.08, 4).scale(0.25, 1, 1).translate(0, 0.085, -0.02)]));
+const tails = inst(new THREE.ConeGeometry(0.06, 0.12, 4).rotateX(Math.PI / 2).scale(0.3, 1, 1).translate(0, 0, -0.04));
+const fish = Array.from({ length: N_FISH }, (_, i) => {
+  const k = i / PER | 0, c = new THREE.Color(fishCols[k]); bodies.setColorAt(i, c); tails.setColorAt(i, c);
+  const g = new THREE.Object3D(), tail = new THREE.Object3D(); tail.position.z = -0.12;
+  goal(g.position); return { g, tail, school: schools[k], vel: new THREE.Vector3(), beat: rnd() * 6, sp: 0.45 + rnd() * 0.3 };
+});
 const pellets = [];
 const pelletGeo = new THREE.SphereGeometry(0.035, 6, 4), pelletMat = M('#d9782e');
 function dropFood(x, z) {
   const m = new THREE.Mesh(pelletGeo, pelletMat); m.position.set(x, 0.02, z); dio.add(m);
   pellets.push({ m, life: 14 });
 }
-const tmp = new THREE.Vector3(), des = new THREE.Vector3();
-function updateFish(dt, t) {
-  for (const f of fish) {
-    const p = f.g.position; let target = f.goal, speed = f.sp, food = null, best = 16;
+const removePellet = q => { dio.remove(q.m); pellets.splice(pellets.indexOf(q), 1); };
+const scare = { x: 0, z: 0, k: 0 };
+// How far from the island's centre the sand sits at depth y
+const sandR = y => IR * Math.sqrt(1 - (Math.max(0, y - IY) / ISY) ** 2);
+const tmp = new THREE.Vector3(), des = new THREE.Vector3(), mTail = new THREE.Matrix4();
+function updateFish(dt) {
+  scare.k = Math.max(0, scare.k - dt * 1.5);
+  for (const s of schools) if ((s.left -= dt) < 0) { goal(s.goal); s.left = 8 + rnd() * 8; }
+  fish.forEach((f, i) => {
+    const p = f.g.position; let target = f.school.goal, speed = f.sp, food = null, best = 16;
     for (const q of pellets) { const d = p.distanceToSquared(q.m.position); if (d < best) { best = d; food = q; } }
     if (food) { target = food.m.position; speed = 1.5; }
     des.subVectors(target, p); const dist = des.length();
     des.normalize().multiplyScalar(speed);
-    const dx = p.x - IC.x, dz = p.z - IC.y, di = Math.hypot(dx, dz);
-    if (di < 2.6) des.add(tmp.set(dx / di, 0, dz / di).multiplyScalar((2.6 - di) * 4));
-    f.vel.lerp(des, Math.min(1, dt * (food ? 3 : 1.5)));
+    for (const o of fish) {
+      if (o === f) continue;
+      const d2 = tmp.subVectors(p, o.g.position).lengthSq();
+      if (d2 < 0.09) des.addScaledVector(tmp, (food ? 0.6 : 2.5) * (1 - d2 / 0.09) / Math.sqrt(d2 + 1e-4));
+    }
+    const sx = p.x - scare.x, sz = p.z - scare.z, sd = Math.hypot(sx, sz), flee = scare.k * Math.max(0, 1 - sd / 1.6);
+    if (flee > 0) des.add(tmp.set(sx, -0.3, sz).multiplyScalar(4 * flee / (sd + 0.1)));
+    // Slide around the island rather than pushing into it
+    const dx = p.x - IC.x, dz = p.z - IC.y, di = Math.hypot(dx, dz) || 1, near = sandR(p.y) + 0.14, gap = di - near;
+    const inward = -(des.x * dx + des.z * dz) / di;
+    if (gap < 0.45 && inward > 0) {
+      const k = inward * Math.min(1, 1 - gap / 0.45), side = Math.sign(des.z * dx - des.x * dz) || 1;
+      des.x += dx / di * k - dz / di * side * k; des.z += dz / di * k + dx / di * side * k;
+    }
+    f.vel.lerp(des, Math.min(1, dt * (food || flee ? 4 : 1.5)));
     p.addScaledVector(f.vel, dt);
+    const r = Math.hypot(p.x - IC.x, p.z - IC.y) || 1;
+    if (r < near) { p.x = IC.x + (p.x - IC.x) / r * near; p.z = IC.y + (p.z - IC.y) / r * near; }
     p.x = THREE.MathUtils.clamp(p.x, -4.7, 4.7); p.z = THREE.MathUtils.clamp(p.z, -4.7, 4.7); p.y = THREE.MathUtils.clamp(p.y, FLOOR + 0.12, -0.18);
-    if (food && dist < 0.14) { dio.remove(food.m); pellets.splice(pellets.indexOf(food), 1); }
-    else if (!food && dist < 0.3) f.goal = goal();
-    if (f.vel.lengthSq() > 1e-4) f.g.lookAt(tmp.copy(p).add(f.vel));
-    f.tail.rotation.y = Math.sin(t * (food ? 22 : 11) + f.ph) * 0.6;
-  }
-  for (let i = pellets.length - 1; i >= 0; i--) {
-    const q = pellets[i]; q.life -= dt;
-    if (q.m.position.y > FLOOR + 0.04) q.m.position.y -= dt * 0.22;
-    if (q.life <= 0) { dio.remove(q.m); pellets.splice(i, 1); }
+    if (food && dist < 0.18) { if (food.m.position.y > -0.4) splash(p.x, p.z, 0.03, 0.16); removePellet(food); }
+    else if (!food && dist < 0.35) f.school.left = Math.min(f.school.left, 1);
+    if (f.vel.lengthSq() > 1e-4) face(f.g, f.vel);
+    f.beat += dt * (6 + 11 * f.vel.length()); f.tail.rotation.y = Math.sin(f.beat) * 0.6;
+    f.g.updateMatrix(); f.tail.updateMatrix();
+    bodies.setMatrixAt(i, f.g.matrix); tails.setMatrixAt(i, mTail.multiplyMatrices(f.g.matrix, f.tail.matrix));
+  });
+  bodies.instanceMatrix.needsUpdate = tails.instanceMatrix.needsUpdate = true;
+  for (const q of [...pellets]) {
+    const p = q.m.position, dx = p.x - IC.x, dz = p.z - IC.y, r = Math.hypot(dx, dz) || 1, bed = Math.max(FLOOR, islandY(p.x, p.z)) + 0.04;
+    p.y = Math.max(bed, p.y - dt * 0.22);
+    // Food that lands on the beach slope rolls down to where fish can reach it
+    if (r < IR + 0.2 && p.y <= bed) { p.x += dx / r * dt * 0.3; p.z += dz / r * dt * 0.3; }
+    if ((q.life -= dt) <= 0) removePellet(q);
   }
 }
 
@@ -378,29 +514,47 @@ for (const s of [-1, 1]) {
   plane.add(mesh(new THREE.CapsuleGeometry(0.04, 0.55, 4, 8).rotateX(Math.PI / 2), coral, s * 0.2, -0.2, 0.02));
   for (const zz of [-0.12, 0.16]) plane.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.18), dark, s * 0.17, -0.11, zz));
 }
+bake(plane);
+const hitBall = new THREE.Mesh(new THREE.SphereGeometry(0.7, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); plane.add(hitBall);
 const prop = mesh(new THREE.BoxGeometry(0.36, 0.03, 0.01), dark, 0, 0, 0.43); plane.add(prop);
 plane.scale.setScalar(0.9); dio.add(plane);
-const DOCK = new THREE.Vector3(3.0, 0, 0.9);
-const fl = { on: false, t: 0, D: 14, th0: Math.atan2(DOCK.z, DOCK.x), r0: Math.hypot(DOCK.x, DOCK.z), lastRip: 0 };
-function pathAt(u, out) {
-  const s = Math.sin(Math.PI * u), th = fl.th0 + Math.PI * 2 * u, r = fl.r0 + 2.8 * s;
-  return out.set(Math.cos(th) * r, 0.22 + 3.1 * Math.pow(s, 1.4), Math.sin(th) * r);
-}
-const nextP = new THREE.Vector3();
-function fly() { if (!fl.on) { fl.on = true; fl.t = 0; $('fly').disabled = true; } }
+// Takes off across open water, climbs around the palms, and lands back in from the open side, clear of the huts
+const DOCK = new THREE.Vector3(3.0, 0.2, 1.4), HEAD = new THREE.Vector3(-1, 0, 0);
+const route = new THREE.CatmullRomCurve3([[3, 0.2, 1.4], [1.6, 0.2, 1.4], [0, 0.32, 1.6], [-2, 1.1, 2.1], [-4.6, 2.4, 1.2], [-6, 3.3, -2], [-4.4, 3.8, -5.4], [-0.4, 3.7, -6.4], [3.8, 3.1, -5.2], [6.6, 2.2, -2], [6.9, 1.2, 0.6], [5.6, 0.5, 1.45], [4.4, 0.2, 1.4], [3, 0.2, 1.4]].map(p => new THREE.Vector3(...p)), false, 'centripetal');
+route.arcLengthDivisions = 600;
+const fl = { on: false, t: 0, D: 13, bank: 0 };
+const dir = new THREE.Vector3(), dir2 = new THREE.Vector3();
+function fly() { if (!fl.on) { fl.on = true; fl.t = fl.bank = 0; $('fly').disabled = true; } }
 function updatePlane(dt, t) {
   if (!fl.on) {
-    plane.position.set(DOCK.x, H(DOCK.x, DOCK.z, t) + 0.2, DOCK.z);
-    pathAt(0.002, nextP); nextP.y = plane.position.y; plane.lookAt(nextP);
-    plane.rotateZ(Math.sin(t * 1.3) * 0.04); prop.rotation.z += dt * 2; return;
+    plane.position.copy(DOCK); plane.position.y += H(DOCK.x, DOCK.z, t);
+    face(plane, HEAD); plane.rotateZ(Math.sin(t * 1.3) * 0.04); plane.rotateX(Math.sin(t * 0.9) * 0.03); prop.rotation.z += dt * 2; return;
   }
-  fl.t += dt; let s = Math.min(1, fl.t / fl.D); const u = s * s * (3 - 2 * s);
-  pathAt(u, plane.position); pathAt(Math.min(1, u + 0.01), nextP);
-  if (u < 0.999) plane.lookAt(nextP);
-  plane.rotateZ(-0.4 * Math.sin(Math.PI * u));
+  fl.t += dt; const s = Math.min(1, fl.t / fl.D), u = s * s * (3 - 2 * s);
+  route.getPointAt(u, plane.position); route.getTangentAt(u, dir); route.getTangentAt(Math.min(1, u + 0.02), dir2);
+  const low = 1 - THREE.MathUtils.smoothstep(plane.position.y, 0.2, 0.32);
+  plane.position.y += H(plane.position.x, plane.position.z, t) * low;
+  face(plane, dir);
+  fl.bank += (THREE.MathUtils.clamp((dir.x * dir2.z - dir.z * dir2.x) * 3, -0.6, 0.6) * (1 - low) - fl.bank) * Math.min(1, dt * 4);
+  plane.rotateZ(fl.bank);
   prop.rotation.z += dt * 40;
-  if (plane.position.y < 0.45 && t - fl.lastRip > 0.12) { addRipple(plane.position.x, plane.position.z, 0.05); fl.lastRip = t; }
+  if (low > 0.3) for (const k of [-0.18, 0.18]) splash(plane.position.x - dir.x * 0.3 - dir.z * k, plane.position.z - dir.z * 0.3 + dir.x * k, 0.7 * dt * low * Math.min(1, s * 12, (1 - s) * 12), 0.17);
   if (s >= 1) { fl.on = false; $('fly').disabled = false; }
+}
+
+// Stars and fireflies, faded in after dark
+const dots = (n, size, color, put) => {
+  const g = new THREE.BufferGeometry(), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(put(i), i * 3);
+  g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  const o = new THREE.Points(g, new THREE.PointsMaterial({ size, color, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: size < 1 })); o.frustumCulled = false; return o;
+};
+const stars = dots(420, 2.2, '#cfdcff', () => { const v = new THREE.Vector3().randomDirection(); v.set(rnd() * 2 - 1, rnd() * 1.5 - 1.1, rnd() * 2 - 1).normalize().multiplyScalar(70); return v.toArray(); });
+const flies = dots(26, 0.11, '#ffe27a', () => [0, 0, 0]); stars.renderOrder = -1; scene.add(stars); dio.add(flies); // stars first, or the shadow plane's depth hides them
+const flyP = Array.from({ length: 26 }, () => [rnd() * 6.3, 0.5 + rnd() * 1.4, 0.8 + rnd() * 1.4, rnd() * 6.3]);
+function updateFlies(t) {
+  const a = flies.geometry.attributes.position;
+  flyP.forEach(([th, r, y, ph], i) => a.setXYZ(i, IC.x + Math.cos(th + t * 0.13) * r + Math.sin(t * 0.9 + ph) * 0.2, y + Math.sin(t * 0.7 + ph * 2) * 0.25, IC.y + Math.sin(th + t * 0.13) * r + Math.cos(t * 0.8 + ph) * 0.2));
+  a.needsUpdate = true;
 }
 
 // Shadow catcher under the floating plinth
@@ -409,41 +563,70 @@ catcher.position.y = -4.4; catcher.receiveShadow = true; scene.add(catcher);
 
 // Settings
 const TIMES = {
-  day: { sky: '#ffffff', gnd: '#d9c9a8', hi: 1.1, sun: '#fff4e0', si: 2.6, pos: [8, 14, 6], win: 0, caus: 0.55, sh: 0.16, exp: 1, env: 1.1 },
-  dusk: { sky: '#ffd2b0', gnd: '#6a4a5a', hi: 0.8, sun: '#ff9a5a', si: 2.3, pos: [12, 5, 2], win: 0.8, caus: 0.45, sh: 0.2, exp: 1, env: 0.7 },
-  night: { sky: '#6377b8', gnd: '#1a1a2a', hi: 0.55, sun: '#a9c0ff', si: 0.9, pos: [-6, 12, 8], win: 3, caus: 0.3, sh: 0.25, exp: 1.1, env: 0.25 }
+  day: { sky: '#ffffff', gnd: '#d9c9a8', sun: '#fff4e0', foam: '#ffffff', pos: [8, 14, 6], n: { hi: 1.1, si: 2.6, win: 0, caus: 0.5, sh: 0.16, exp: 1, env: 1, lamp: 0, glow: 0, dark: 0 } },
+  dusk: { sky: '#ffd2b0', gnd: '#6a4a5a', sun: '#ff9a5a', foam: '#ffc9a0', pos: [12, 5, 2], n: { hi: 0.9, si: 2.4, win: 1.4, caus: 0.4, sh: 0.2, exp: 1, env: 0.9, lamp: 1.5, glow: 0.15, dark: 0.1 } },
+  night: { sky: '#7f93d8', gnd: '#23233a', sun: '#a9c0ff', foam: '#5a78b8', pos: [-6, 12, 8], n: { hi: 0.7, si: 1.0, win: 3, caus: 0.16, sh: 0.25, exp: 1.1, env: 0.9, lamp: 5, glow: 0.9, dark: 1 } }
 };
 const WATERS = { lagoon: '#1fdcd2', deep: '#1560d4', jelly: '#5ccc22' };
-function setTime(k) {
-  const c = TIMES[k];
-  hemi.color.set(c.sky); hemi.groundColor.set(c.gnd); hemi.intensity = c.hi;
-  sun.color.set(c.sun); sun.intensity = c.si; sun.position.set(...c.pos);
-  winMat.emissiveIntensity = c.win; surfMat.envMapIntensity = wallMat.envMapIntensity = c.env; floorMat.emissiveIntensity = c.caus; catcher.material.opacity = c.sh;
-  renderer.toneMappingExposure = c.exp; document.documentElement.dataset.time = k;
+const snap = k => { const c = TIMES[k]; return { sky: new THREE.Color(c.sky), gnd: new THREE.Color(c.gnd), sun: new THREE.Color(c.sun), foam: new THREE.Color(c.foam), pos: new THREE.Vector3(...c.pos), n: { ...c.n } }; };
+const now = snap('day'); let from = snap('day'), to = from, fade = 1, sky = 'day';
+function applyLight() {
+  const n = now.n;
+  hemi.color.copy(now.sky); hemi.groundColor.copy(now.gnd); hemi.intensity = n.hi;
+  sun.color.copy(now.sun); sun.intensity = n.si; sun.position.copy(now.pos);
+  winMat.emissiveIntensity = n.win; floorMat.emissiveIntensity = n.caus; catcher.material.opacity = n.sh; renderer.toneMappingExposure = n.exp;
+  for (const l of lamps) l.intensity = n.lamp;
+  U.uFoam.value.copy(now.foam); U.uGlow.value = n.glow;
+  stars.material.opacity = n.dark * 0.8; flies.material.opacity = n.dark; stars.visible = flies.visible = n.dark > 0.02;
+  // Two skies cannot blend, so reflections dip to nothing and the swap happens at the bottom
+  surfMat.envMapIntensity = wallMat.envMapIntensity = n.env * Math.abs(fade * 2 - 1);
+  if (fade >= 0.5 && surfMat.envMap !== SKIES[sky]) surfMat.envMap = wallMat.envMap = SKIES[sky];
 }
+function updateLight(dt) {
+  if (fade >= 1) return;
+  fade = Math.min(1, fade + dt / 1.4); const e = fade * fade * (3 - 2 * fade);
+  for (const c of ['sky', 'gnd', 'sun', 'foam']) now[c].lerpColors(from[c], to[c], e);
+  now.pos.lerpVectors(from.pos, to.pos, e);
+  for (const k in now.n) now.n[k] = from.n[k] + (to.n[k] - from.n[k]) * e;
+  applyLight();
+}
+function setTime(k, instant = reduce) {
+  from = { n: { ...now.n } }; for (const c of ['sky', 'gnd', 'sun', 'foam', 'pos']) from[c] = now[c].clone();
+  to = snap(k); sky = k; fade = instant ? 0.9999 : 0; updateLight(0.001); document.documentElement.dataset.time = k;
+}
+const WHITE = new THREE.Color('#ffffff'); // a little white in the tint lets the reef's reds through
 function setWater(k) {
-  const c = new THREE.Color(WATERS[k]), tint = c.clone().lerp(new THREE.Color('#ffffff'), 0.3);
-  for (const m of [surfMat, wallMat]) { m.attenuationColor.copy(c); m.color.copy(tint); }
+  const c = new THREE.Color(WATERS[k]), tint = c.clone().lerp(WHITE, 0.72);
+  for (const m of [surfMat, wallMat]) { m.attenuationColor.copy(c).lerp(WHITE, 0.07); m.color.copy(tint); }
 }
-setWater('lagoon');
+// Settings live in the address bar, so a look can be bookmarked or shared
+const saved = new URLSearchParams(location.hash.slice(1));
+function save(k, v) { saved.set(k, v); try { history.replaceState(null, '', '#' + saved); } catch {} }
 function seg(id, fn) {
-  $(id).addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    for (const x of $(id).querySelectorAll('button')) x.setAttribute('aria-pressed', x === b);
-    fn(b.dataset.k);
-  });
+  const all = [...$(id).querySelectorAll('button')];
+  const pickB = (b, ...a) => { for (const x of all) x.setAttribute('aria-pressed', x === b); fn(b.dataset.k, ...a); };
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pickB(b); save(id, b.dataset.k); } });
+  pickB(all.find(b => b.dataset.k === saved.get(id)) || all[0], true);
 }
-seg('time', setTime); seg('water', setWater);
+seg('time', setTime); seg('water', k => setWater(k));
 const breeze = { v: 0.4 };
-function slider(id, out, fn) { const el = $(id), o = $(out); const f = () => { o.textContent = el.value; fn(el.value / 100); }; el.addEventListener('input', f); f(); }
+function slider(id, out, fn) { const el = $(id), o = $(out); const f = () => { o.textContent = el.value; fn(el.value / 100); }; if (saved.has(id)) el.value = saved.get(id); el.addEventListener('input', () => { f(); save(id, el.value); }); f(); }
 slider('waves', 'wO', v => water.A = 0.01 + v * 0.08);
-slider('clarity', 'cO', v => { surfMat.attenuationDistance = 0.4 + v * 2.2; wallMat.attenuationDistance = 0.6 + v * 3.2; });
+slider('clarity', 'cO', v => { surfMat.attenuationDistance = 0.5 + v * 3; wallMat.attenuationDistance = 0.8 + v * 4.4; });
 slider('breeze', 'bO', v => breeze.v = v);
-$('feed').addEventListener('click', () => { for (let i = 0; i < 7; i++) { const [x, z] = freeSpot(); dropFood(x, z); addRipple(x, z, 0.04); } });
+$('feed').addEventListener('click', () => { for (let i = 0; i < 7; i++) { const [x, z] = freeSpot(); dropFood(x, z); splash(x, z, 0.05); } });
 $('fly').addEventListener('click', fly);
-$('spin').addEventListener('click', e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.setAttribute('aria-pressed', controls.autoRotate); });
-$('spin').setAttribute('aria-pressed', controls.autoRotate);
+$('spin').addEventListener('click', e => { spin = !spin; e.currentTarget.setAttribute('aria-pressed', spin); });
+$('spin').setAttribute('aria-pressed', spin);
 $('reset').addEventListener('click', () => { camera.position.copy(HOME); controls.target.copy(TARGET); controls.update(); });
+canvas.addEventListener('keydown', e => {
+  const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), k = e.key;
+  if (k === 'ArrowLeft') s.theta -= 0.12; else if (k === 'ArrowRight') s.theta += 0.12;
+  else if (k === 'ArrowUp') s.phi -= 0.08; else if (k === 'ArrowDown') s.phi += 0.08;
+  else if (k === '+' || k === '=') s.radius *= 0.92; else if (k === '-') s.radius *= 1.08; else return;
+  e.preventDefault(); s.phi = THREE.MathUtils.clamp(s.phi, 0.05, controls.maxPolarAngle); s.radius = THREE.MathUtils.clamp(s.radius, controls.minDistance, controls.maxDistance);
+  camera.position.setFromSpherical(s).add(controls.target); controls.update();
+});
 
 // Pointer: stir, tap to feed, tap the seaplane
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -458,25 +641,36 @@ function pick(e) {
   if (hit.object === pickPlane) { const p = dio.worldToLocal(hit.point.clone()); return { kind: 'water', x: p.x, z: p.z }; }
   return { kind: 'land' };
 }
-let down = null, stirring = false, lastStir = 0;
+let down = null, stirring = null, lastHover = 0;
+const fingers = new Set();
+const stir = h => { splash(h.x, h.z, 0.07); scare.x = h.x; scare.z = h.z; scare.k = 1; };
 view.addEventListener('pointerdown', e => {
-  const h = pick(e); down = { x: e.clientX, y: e.clientY, t: performance.now(), h };
-  if (h && h.kind === 'water') { stirring = true; controls.enabled = false; }
+  fingers.add(e.pointerId);
+  if (fingers.size > 1) { down = stirring = null; return; } // second finger: hand over to pinch-zoom
+  const h = pick(e), wet = h && h.kind === 'water'; down = { x: e.clientX, y: e.clientY, t: performance.now(), h };
+  stirring = wet ? h : null;
+  // Orbiting ignores a drag that starts on the water, but still tracks the finger so a pinch works
+  controls.mouseButtons.LEFT = wet ? null : THREE.MOUSE.ROTATE; controls.touches.ONE = wet ? null : THREE.TOUCH.ROTATE;
 }, true);
 view.addEventListener('pointermove', e => {
-  if (!stirring) return;
-  const now = performance.now(); if (now - lastStir < 55) return;
-  const h = pick(e); if (h && h.kind === 'water') { addRipple(h.x, h.z, 0.13); lastStir = now; }
+  if (!stirring) {
+    if (down || e.pointerType === 'touch' || e.timeStamp - lastHover < 80) return;
+    lastHover = e.timeStamp; const h = pick(e); view.style.cursor = h && h.kind !== 'land' ? 'pointer' : ''; return;
+  }
+  if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && !stirring.moved) return;
+  const h = pick(e); if (!h || h.kind !== 'water') return;
+  // Even spacing along the path: the trail looks the same at any pointer speed
+  const dx = h.x - stirring.x, dz = h.z - stirring.z, n = Math.floor(Math.hypot(dx, dz) / 0.18);
+  for (let i = 1; i <= Math.min(n, 40); i++) stir({ x: stirring.x + dx * i / n, z: stirring.z + dz * i / n });
+  if (n) stirring = { ...h, moved: true };
 });
 const up = e => {
-  if (down) {
-    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), quick = performance.now() - down.t < 350;
-    if (moved < 8 && quick && down.h) {
-      if (down.h.kind === 'water') { dropFood(down.h.x, down.h.z); addRipple(down.h.x, down.h.z, 0.16); }
-      else if (down.h.kind === 'plane') fly();
-    }
+  fingers.delete(e.pointerId);
+  if (down && e.type === 'pointerup' && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && performance.now() - down.t < 350 && down.h) {
+    if (down.h.kind === 'water') { dropFood(down.h.x, down.h.z); splash(down.h.x, down.h.z, 0.12); }
+    else if (down.h.kind === 'plane') fly();
   }
-  down = null; stirring = false; controls.enabled = true;
+  down = stirring = null;
 };
 window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 
@@ -485,21 +679,34 @@ function resize() {
   const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h;
   camera.fov = camera.aspect < 0.8 ? 52 : camera.aspect < 1.2 ? 42 : 35;
+  // Centre the atoll in the space beside the settings card
+  if (matchMedia('(min-width: 761px)').matches) camera.setViewOffset(w, h, Math.min(140, w * 0.1), 0, w, h); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
 const ro = new ResizeObserver(resize); ro.observe(view); resize();
 
+// Quality: if frames stay slow, drop resolution a step at a time (this shrinks the refraction pass too)
+const q = { n: 0, sum: 0, level: 0 };
+function watchFrames(ms) {
+  if (ms > 250) return; // tab was hidden
+  q.sum += ms; if (++q.n < 90) return;
+  const avg = q.sum / q.n; q.n = q.sum = 0;
+  if (avg < 26 || q.level > 2) return;
+  q.level++; renderer.setPixelRatio(Math.max(0.75, renderer.getPixelRatio() * 0.75)); resize();
+}
+
 // Loop
-const clock = new THREE.Clock(); let first = true;
+const clock = new THREE.Clock(); let first = true, time = 0;
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.05);
-  water.t += dt * (0.6 + breeze.v * 0.8); const t = water.t;
-  while (ripples.length && t - ripples[0].t0 > 5) ripples.shift();
-  updateWater(t); updateFish(dt, clock.elapsedTime); updatePlane(dt, t);
-  for (const p of palms) { p.crown.rotation.z = Math.sin(clock.elapsedTime * (0.8 + breeze.v * 1.6) + p.ph) * (0.02 + breeze.v * 0.09); p.crown.rotation.x = Math.cos(clock.elapsedTime * 0.7 + p.ph) * breeze.v * 0.04; }
-  caus.offset.x += dt * 0.025; ripTex.offset.x += dt * 0.012 * (1 + breeze.v); ripTex.offset.y -= dt * 0.008 * (1 + breeze.v); caus.offset.y = Math.sin(clock.elapsedTime * 0.3) * 0.06;
-  if (!reduce) dio.position.y = Math.sin(clock.elapsedTime * 0.6) * 0.08;
-  controls.update(); renderer.render(scene, camera);
+  const raw = clock.getDelta(), dt = Math.min(raw, 0.05); time += dt;
+  if (!first) watchFrames(raw * 1000);
+  water.t += dt * (0.6 + breeze.v * 0.8); const t = water.t; U.uT.value = t;
+  updateFish(dt); updatePlane(dt, t); updateWater(dt, t); updateLight(dt);
+  if (flies.visible) updateFlies(time);
+  for (const p of palms) { p.crown.rotation.z = Math.sin(time * (0.8 + breeze.v * 1.6) + p.ph) * (0.02 + breeze.v * 0.09); p.crown.rotation.x = Math.cos(time * 0.7 + p.ph) * breeze.v * 0.04; }
+  caus.offset.x += dt * 0.025; ripTex.offset.x += dt * 0.012 * (1 + breeze.v); ripTex.offset.y -= dt * 0.008 * (1 + breeze.v); caus.offset.y = Math.sin(time * 0.3) * 0.06;
+  if (!reduce) dio.position.y = Math.sin(time * 0.6) * 0.08;
+  controls.autoRotate = spin && !stirring; controls.update(dt); renderer.render(scene, camera);
   if (first) { first = false; load.classList.add('gone'); }
 });
 }
